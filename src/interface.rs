@@ -129,7 +129,7 @@ impl<const N: usize> ReportBuffer for Vec<u8, N> {
     }
 
     fn extend_from_slice(&mut self, other: &[u8]) -> Result<(), ()> {
-        self.extend_from_slice(other)
+        self.extend_from_slice(other).map_err(|_| ())
     }
 
     fn as_ref(&self) -> &[u8] {
