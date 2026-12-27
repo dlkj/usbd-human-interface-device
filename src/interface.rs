@@ -368,7 +368,8 @@ where
         if report_id == 0 {
             None
         } else {
-            self.get_report_idle(report_id)
+            // `set_idle`/`get_idle` store per-report idle at index `report_id - 1`
+            self.get_report_idle(report_id - 1)
                 .map(|i| (u32::from(i) * 4).millis())
         }
     }

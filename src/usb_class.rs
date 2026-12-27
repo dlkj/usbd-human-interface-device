@@ -1163,6 +1163,40 @@ mod test {
     }
 
     #[test]
+    fn report_idle_accessor_matches_set_idle() {
+        init_logging();
+
+        let manager = UsbTestManager::default();
+        let usb_alloc = UsbBusAllocator::new(TestUsbBus::new(&manager));
+
+        let config = InterfaceBuilder::<InBytes64, OutBytes64, Reports8>::new(&[])
+            .unwrap()
+            .idle_default(MillisDurationU32::millis(40))
+            .unwrap()
+            .build();
+        let mut iface = config.allocate(&usb_alloc);
+
+        // `set_idle` stores report `id` at storage index `id - 1`.
+        // Report 1 -> 88ms (22 ticks), report 2 -> 40ms (10 ticks).
+        iface.set_idle(1, 22);
+        iface.set_idle(2, 10);
+
+        // The public accessor must return the value set for *that* report id.
+        // Regression: it used to read storage index `report_id` instead of
+        // `report_id - 1`, returning the neighbouring report's idle (or none).
+        assert_eq!(
+            iface.report_idle(1),
+            Some(MillisDurationU32::millis(88)),
+            "report_idle(1) returned the wrong slot"
+        );
+        assert_eq!(
+            iface.report_idle(2),
+            Some(MillisDurationU32::millis(40)),
+            "report_idle(2) returned the wrong slot"
+        );
+    }
+
+    #[test]
     fn set_report_idle_no_reports() {
         const IDLE_DEFAULT: MillisDurationU32 = MillisDurationU32::millis(40);
         const IDLE_NEW: MillisDurationU32 = MillisDurationU32::millis(88);
