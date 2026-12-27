@@ -529,7 +529,7 @@ mod test {
 
     use packed_struct::prelude::*;
 
-    use crate::device::keyboard::{BootKeyboardReport, KeyboardLedsReport};
+    use crate::device::keyboard::{BootKeyboardReport, KeyboardLedsReport, NKROBootKeyboardReport};
     use crate::page::Keyboard;
 
     #[test]
@@ -629,6 +629,46 @@ mod test {
                 Keyboard::F.into()
             ]
         );
+    }
+
+    #[test]
+    fn nkro_boot_keyboard_report_wire_format() {
+        let report = NKROBootKeyboardReport {
+            right_gui: false,
+            right_alt: false,
+            right_shift: true,
+            right_ctrl: false,
+            left_gui: false,
+            left_alt: false,
+            left_shift: false,
+            left_ctrl: true,
+            boot_keys: [
+                Keyboard::A,
+                Keyboard::B,
+                Keyboard::C,
+                Keyboard::NoEventIndicated,
+                Keyboard::NoEventIndicated,
+                Keyboard::NoEventIndicated,
+            ],
+            nkro_keys: [
+                0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0x01, 0x02, 0x04, 0x08, 0x10, 0x20,
+                0x40, 0x80, 0xFF,
+            ],
+        };
+
+        // byte 0: modifiers (LeftControl | RightShift), byte 1: reserved,
+        // bytes 2..7: boot keys, bytes 8..25: NKRO bitmap
+        assert_eq!(
+            report.pack(),
+            Ok([
+                0x21, 0x00, 0x04, 0x05, 0x06, 0x00, 0x00, 0x00, 0x01, 0x02, 0x04, 0x08, 0x10, 0x20,
+                0x40, 0x80, 0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0xFF,
+            ])
+        );
+
+        // round trip
+        let bytes = report.pack().unwrap();
+        assert_eq!(NKROBootKeyboardReport::unpack(&bytes), Ok(report));
     }
 
     #[test]
