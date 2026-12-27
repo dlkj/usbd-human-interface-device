@@ -7,7 +7,6 @@ keywords = ["hid", "usb-device", "usb", "keyboard", "mouse"]
 categories = ["no-std", "embedded"]
 authors = ["DLKJ"]
 repository = "https://github.com/dlkj/usbd-human-interface-device"
-homepage = "https://github.com/dlkj/usbd-human-interface-device"
 documentation = "https://docs.rs/usbd-human-interface-device"
 license = "MIT"
 
@@ -16,7 +15,7 @@ usb-device = "0.3"
 log = { version = "0.4", optional = true }
 defmt = { version = "1.0", optional = true }
 packed_struct = { version = "0.10", default-features = false }
-heapless = "0.8"
+heapless = "0.9"
 frunk = { version = "0.5", default-features = false }
 num_enum = { version = "0.7", default-features = false }
 fugit = "0.3"
